@@ -11,7 +11,7 @@ self.addEventListener('install',e=>{
 });
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const ks=await caches.keys();
-  await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+  await Promise.all(ks.filter(k=>k.indexOf('fehras-preview-')===0&&k!==CACHE).map(k=>caches.delete(k)));
   try{await self.clients.claim()}catch(e){}
 })())});
 function withTimeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})})}
