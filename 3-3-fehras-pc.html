@@ -7182,7 +7182,7 @@ window.fhDecodeBytes=dec;
         var sw=Math.max(1,Math.min(W-sx,Math.round(W*r.w))),sh=Math.max(1,Math.min(H-sy,Math.round(H*r.h)));
         var k=scale||1,cw=Math.round(sw*k),ch=Math.round(sh*k);
         var mx=Math.max(cw,ch);
-        if(mx>1800){var f=1800/mx;cw=Math.round(cw*f);ch=Math.round(ch*f)}
+        if(mx>1800&&Math.max(sw,sh)<1800){var f=1800/mx;cw=Math.round(cw*f);ch=Math.round(ch*f)}
         var c=document.createElement('canvas');c.width=Math.max(1,cw);c.height=Math.max(1,ch);
         var g=c.getContext('2d');try{g.imageSmoothingQuality='high'}catch(e){}
         g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
@@ -7208,11 +7208,18 @@ window.fhDecodeBytes=dec;
   }
 
   /* بيستخدمها القصّة الحالية بتاعة الختم جوه التطبيق بدل المستطيل الثابت */
+  function okStamp(r){
+    if(!r||r.pw<60||r.ph<30)return false;
+    if(r.w>0.62||r.h>0.40)return false;
+    if(r.y<0.02)return false;
+    if(r.w*r.h>0.28)return false;
+    return true;
+  }
   window.v197rect=async function(blob){
     try{
       var o=await norm(blob),r=o&&o.r;
-      if(r&&r.pw>=60&&r.ph>=30){window.v197.det++;window.v197.rect=r;return r}
-      window.v197.why='كشف ضعيف';
+      if(okStamp(r)){window.v197.det++;window.v197.rect=r;return r}
+      window.v197.why=r?'منطقة مش مؤكدة':'كشف ضعيف';
     }catch(e){window.v197.why='كشف فشل'}
     return null;
   };
@@ -7242,14 +7249,14 @@ window.fhDecodeBytes=dec;
     if(!o||!o.im){window.v197.why='مفيش صورة';return}
     var im=o.im,rA=o.r,rB=detectN(im,{lo:0.42,hi:1});
     var plans=[];
-    if(rA&&rA.pw>=60&&rA.ph>=30) plans.push({r:rA,mode:0,sc:wantScale(rA,2)});
-    if(rB&&rB.pw>=60&&rB.ph>=30){
+    if(okStamp(rA)) plans.push({r:rA,mode:0,sc:wantScale(rA,2)});
+    if(rB&&rB.pw>=60&&rB.ph>=30&&rB.y>=0.40&&rB.w<=0.92&&rB.h<=0.52){
       var same=rA&&Math.abs(rB.x-rA.x)<0.03&&Math.abs(rB.y-rA.y)<0.03&&Math.abs(rB.w-rA.w)<0.03;
       if(!same) plans.push({r:grow(rB,1.2),mode:2,sc:wantScale(grow(rB,1.2),1.6)});
     }
-    if(plans.length===1){var g1=grow(plans[0].r,1.35);plans.push({r:g1,mode:2,sc:wantScale(g1,1.6)})}
+    if(!plans.length){var f0={x:0.04,y:0.10,w:0.92,h:0.80,pw:Math.round(0.92*im.naturalWidth),ph:Math.round(0.80*im.naturalHeight),imgW:im.naturalWidth,imgH:im.naturalHeight};plans.push({r:f0,mode:2,sc:wantScale(f0,1)})}
+    else if(plans.length===1){var g1=grow(plans[0].r,1.35);plans.push({r:g1,mode:2,sc:wantScale(g1,1.6)})}
     plans=plans.slice(0,2);
-    if(!plans.length){window.v197.why='مفيش منطقة';return}
     for(var i=0;i<plans.length;i++){
       if(used()>56000)break;
       window.v197.extra++;
